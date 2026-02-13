@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: check-up-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:1543/checkup}
+    username: ${DB_USERNAME:checkup}
+    password: ${DB_PASSWORD:checkup}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+server:
+  port: ${SERVER_PORT:8080}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.checkupservice: INFO
+
+app:
+  auth:
+    otp:
+      ttl-seconds: ${AUTH_OTP_TTL_SECONDS:300}
+      debug-return-code: ${AUTH_OTP_DEBUG_RETURN_CODE:true}
+    session:
+      ttl-days: ${AUTH_SESSION_TTL_DAYS:30}

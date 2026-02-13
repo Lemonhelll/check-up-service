@@ -1,0 +1,16 @@
+### macOS
+.DS_Store
+
+### IntelliJ IDEA
+.idea/
+*.iml
+
+### Java / Maven
+target/
+
+### Xcode / Swift
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
