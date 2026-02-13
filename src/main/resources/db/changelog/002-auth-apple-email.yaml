@@ -1,0 +1,77 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-auth-users-apple-email
+      author: codex
+      changes:
+        - dropNotNullConstraint:
+            tableName: auth_users
+            columnName: phone
+            columnDataType: VARCHAR(20)
+        - addColumn:
+            tableName: auth_users
+            columns:
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: apple_subject
+                  type: VARCHAR(255)
+        - addUniqueConstraint:
+            tableName: auth_users
+            columnNames: email
+            constraintName: uk_auth_users_email
+        - addUniqueConstraint:
+            tableName: auth_users
+            columnNames: apple_subject
+            constraintName: uk_auth_users_apple_subject
+
+  - changeSet:
+      id: 006-email-otp-codes
+      author: codex
+      changes:
+        - createTable:
+            tableName: email_otp_codes
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: code
+                  type: VARCHAR(6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: used_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: attempts
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: email_otp_codes
+            indexName: idx_email_otp_codes_email_created_at
+            columns:
+              - column:
+                  name: email
+              - column:
+                  name: created_at
+

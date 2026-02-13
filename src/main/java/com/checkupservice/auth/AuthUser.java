@@ -22,8 +22,14 @@ public class AuthUser {
     @Id
     private UUID id;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(unique = true, length = 20)
     private String phone;
+
+    @Column(unique = true, length = 255)
+    private String email;
+
+    @Column(name = "apple_subject", unique = true, length = 255)
+    private String appleSubject;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;

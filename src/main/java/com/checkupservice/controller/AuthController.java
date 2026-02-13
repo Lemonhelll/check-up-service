@@ -1,7 +1,10 @@
 package com.checkupservice.controller;
 
 import com.checkupservice.auth.AuthService;
+import com.checkupservice.dto.auth.AppleSignInDto;
 import com.checkupservice.dto.auth.AuthSessionResponseDto;
+import com.checkupservice.dto.auth.EmailOtpRequestDto;
+import com.checkupservice.dto.auth.EmailOtpVerifyDto;
 import com.checkupservice.dto.auth.OtpRequestDto;
 import com.checkupservice.dto.auth.OtpRequestResponseDto;
 import com.checkupservice.dto.auth.OtpVerifyDto;
@@ -29,10 +32,28 @@ public class AuthController {
         return ApiResponse.success(authService.requestOtp(request.phone()));
     }
 
+    @PostMapping("/email/request")
+    @Operation(summary = "Request email OTP code")
+    public ApiResponse<OtpRequestResponseDto> requestEmailOtp(@Valid @RequestBody EmailOtpRequestDto request) {
+        return ApiResponse.success(authService.requestEmailOtp(request));
+    }
+
     @PostMapping("/otp/verify")
     @Operation(summary = "Verify OTP and create session")
     public ApiResponse<AuthSessionResponseDto> verifyOtp(@Valid @RequestBody OtpVerifyDto request) {
         return ApiResponse.success(authService.verifyOtp(request));
+    }
+
+    @PostMapping("/email/verify")
+    @Operation(summary = "Verify email OTP and create session")
+    public ApiResponse<AuthSessionResponseDto> verifyEmailOtp(@Valid @RequestBody EmailOtpVerifyDto request) {
+        return ApiResponse.success(authService.verifyEmailOtp(request));
+    }
+
+    @PostMapping("/apple/sign-in")
+    @Operation(summary = "Sign in with Apple")
+    public ApiResponse<AuthSessionResponseDto> signInWithApple(@Valid @RequestBody AppleSignInDto request) {
+        return ApiResponse.success(authService.signInWithApple(request));
     }
 
     @PostMapping("/logout")

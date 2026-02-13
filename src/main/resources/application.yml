@@ -15,6 +15,17 @@ spring:
         format_sql: true
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_STARTTLS_ENABLE:true}
 
 server:
   port: ${SERVER_PORT:8080}
@@ -43,3 +54,6 @@ app:
       endpoint: ${APP_SMS_SMSRU_ENDPOINT:https://sms.ru/sms/send}
       api-key: ${APP_SMS_SMSRU_API_KEY:}
       from: ${APP_SMS_SMSRU_FROM:}
+  email:
+    provider: ${APP_EMAIL_PROVIDER:logging}
+    from: ${APP_EMAIL_FROM:}
