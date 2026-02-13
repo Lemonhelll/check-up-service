@@ -4,6 +4,7 @@ import com.checkupservice.dto.auth.AuthSessionResponseDto;
 import com.checkupservice.dto.auth.OtpRequestResponseDto;
 import com.checkupservice.dto.auth.OtpVerifyDto;
 import com.checkupservice.exception.ResourceNotFoundException;
+import com.checkupservice.exception.TooManyRequestsException;
 import com.checkupservice.repository.AppUserRepository;
 import java.security.SecureRandom;
 import java.time.OffsetDateTime;
@@ -34,12 +35,33 @@ public class AuthService {
     @Value("${app.auth.otp.debug-return-code:true}")
     private boolean debugReturnCode;
 
+    @Value("${app.auth.otp.resend-interval-seconds:60}")
+    private long otpResendIntervalSeconds;
+
+    @Value("${app.auth.otp.max-requests-per-hour:5}")
+    private long otpMaxRequestsPerHour;
+
+    @Value("${app.auth.otp.max-verify-attempts:5}")
+    private int otpMaxVerifyAttempts;
+
     @Transactional
     public OtpRequestResponseDto requestOtp(String phoneRaw) {
         String phone = normalizePhone(phoneRaw);
+        OffsetDateTime now = OffsetDateTime.now();
+
+        otpCodeRepository.findFirstByPhoneOrderByCreatedAtDesc(phone)
+            .filter(last -> last.getCreatedAt().isAfter(now.minusSeconds(otpResendIntervalSeconds)))
+            .ifPresent(last -> {
+                throw new TooManyRequestsException("Повторный запрос кода возможен через минуту");
+            });
+
+        long requestsPerHour = otpCodeRepository.countByPhoneAndCreatedAtAfter(phone, now.minusHours(1));
+        if (requestsPerHour >= otpMaxRequestsPerHour) {
+            throw new TooManyRequestsException("Слишком много запросов кода. Попробуйте позже");
+        }
 
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
-        OffsetDateTime expiresAt = OffsetDateTime.now().plusSeconds(otpTtlSeconds);
+        OffsetDateTime expiresAt = now.plusSeconds(otpTtlSeconds);
 
         OtpCode otp = new OtpCode();
         otp.setId(UUID.randomUUID());
@@ -49,7 +71,7 @@ public class AuthService {
         otp.setExpiresAt(expiresAt);
         otpCodeRepository.save(otp);
 
-        smsSender.send(phone, "Your CheckUp verification code: " + code);
+        smsSender.send(phone, "<#> Код подтверждения Сантиметр: " + code);
 
         return new OtpRequestResponseDto(phone, expiresAt, debugReturnCode ? code : null);
     }
@@ -68,7 +90,7 @@ public class AuthService {
         if (otp.getExpiresAt().isBefore(OffsetDateTime.now())) {
             throw new IllegalArgumentException("OTP code expired");
         }
-        if (otp.getAttempts() >= 5) {
+        if (otp.getAttempts() >= otpMaxVerifyAttempts) {
             throw new IllegalArgumentException("Too many OTP attempts");
         }
         if (!otp.getCode().equals(code)) {
