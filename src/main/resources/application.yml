@@ -48,12 +48,6 @@ app:
       max-verify-attempts: ${AUTH_OTP_MAX_VERIFY_ATTEMPTS:5}
     session:
       ttl-days: ${AUTH_SESSION_TTL_DAYS:30}
-  sms:
-    provider: ${APP_SMS_PROVIDER:logging}
-    smsru:
-      endpoint: ${APP_SMS_SMSRU_ENDPOINT:https://sms.ru/sms/send}
-      api-key: ${APP_SMS_SMSRU_API_KEY:}
-      from: ${APP_SMS_SMSRU_FROM:}
   email:
     provider: ${APP_EMAIL_PROVIDER:logging}
     from: ${APP_EMAIL_FROM:}

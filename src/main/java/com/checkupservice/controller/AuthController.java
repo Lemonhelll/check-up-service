@@ -5,9 +5,7 @@ import com.checkupservice.dto.auth.AppleSignInDto;
 import com.checkupservice.dto.auth.AuthSessionResponseDto;
 import com.checkupservice.dto.auth.EmailOtpRequestDto;
 import com.checkupservice.dto.auth.EmailOtpVerifyDto;
-import com.checkupservice.dto.auth.OtpRequestDto;
 import com.checkupservice.dto.auth.OtpRequestResponseDto;
-import com.checkupservice.dto.auth.OtpVerifyDto;
 import com.checkupservice.dto.common.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -26,22 +24,10 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @PostMapping("/otp/request")
-    @Operation(summary = "Request SMS OTP code")
-    public ApiResponse<OtpRequestResponseDto> requestOtp(@Valid @RequestBody OtpRequestDto request) {
-        return ApiResponse.success(authService.requestOtp(request.phone()));
-    }
-
     @PostMapping("/email/request")
     @Operation(summary = "Request email OTP code")
     public ApiResponse<OtpRequestResponseDto> requestEmailOtp(@Valid @RequestBody EmailOtpRequestDto request) {
         return ApiResponse.success(authService.requestEmailOtp(request));
-    }
-
-    @PostMapping("/otp/verify")
-    @Operation(summary = "Verify OTP and create session")
-    public ApiResponse<AuthSessionResponseDto> verifyOtp(@Valid @RequestBody OtpVerifyDto request) {
-        return ApiResponse.success(authService.verifyOtp(request));
     }
 
     @PostMapping("/email/verify")
