@@ -1,12 +1,12 @@
 package com.checkupservice.auth;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 @Component
 @Slf4j
-@ConditionalOnMissingBean(EmailSender.class)
+@ConditionalOnExpression("'${app.email.provider:logging}' != 'smtp'")
 public class LoggingEmailSender implements EmailSender {
 
     @Override
@@ -14,4 +14,3 @@ public class LoggingEmailSender implements EmailSender {
         log.info("EMAIL OTP to={} subject={} body={}", email, subject, body);
     }
 }
-
